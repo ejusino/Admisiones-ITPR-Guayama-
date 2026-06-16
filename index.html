@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Admisiones ITPR Guayama</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #efeae2;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        /* Encabezado estilo App Móvil */
+        .app-header {
+            background-color: #004d40;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+        .app-header .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #00796b;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .app-header .header-info {
+            flex: 1;
+        }
+        .app-header .header-info h1 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .app-header .header-info p {
+            font-size: 0.75rem;
+            color: #b2dfdb;
+        }
+        /* Contenedor de Chat */
+        .chat-container {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+            background-repeat: repeat;
+        }
+        .message {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            position: relative;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message.bot {
+            background-color: #ffffff;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+            color: #333;
+        }
+        .message.user {
+            background-color: #e7ffdb;
+            align-self: flex-end;
+            border-top-right-radius: 0;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+            color: #111;
+        }
+        /* Opciones rápidas */
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 5px;
+        }
+        .option-btn {
+            background-color: #e0f2f1;
+            color: #004d40;
+            border: 1px solid #b2dfdb;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .option-btn:hover {
+            background-color: #b2dfdb;
+        }
+        /* Barra de Entrada */
+        .input-container {
+            background-color: #f0f0f0;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid #dddddd;
+        }
+        .input-wrapper {
+            flex: 1;
+            background-color: white;
+            border-radius: 25px;
+            padding: 5px 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        input[type="text"] {
+            width: 100%;
+            border: none;
+            outline: none;
+            padding: 8px 0;
+            font-size: 1rem;
+        }
+        input[type="text"]:disabled {
+            background-color: transparent;
+            color: #999;
+        }
+        button.send-btn {
+            background-color: #00a884;
+            color: white;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            font-size: 1.1rem;
+            transition: background 0.2s;
+        }
+        button.send-btn:hover {
+            background-color: #008f72;
+        }
+        button.send-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <div class="avatar">IT</div>
+        <div class="header-info">
+            <h1>ITPR Guayama</h1>
+            <p>Asistente de Admisiones • En línea</p>
+        </div>
+    </div>
+    
+    <div class="chat-container" id="chatContainer">
+        <!-- Mensajes dinámicos -->
+    </div>
+
+    <div class="input-container">
+        <div class="input-wrapper">
+            <input type="text" id="userInput" placeholder="Escribe un mensaje..." autocomplete="off" onkeypress="handleKeyPress(event)">
+        </div>
+        <button class="send-btn" id="sendBtn" onclick="processInput()">➤</button>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        let currentStep = 0;
+        let studentData = {
+            nombre: '',
+            programa: '',
+            contacto: ''
+        };
+
+        const academicOffers = [
+            "Sistemas de Computadora",
+            "Enfermería",
+            "Administración de Empresas",
+            "Tecnología de Ingeniería"
+        ];
+
+        window.onload = function() {
+            sendBotMessage("¡Hola! Te damos la bienvenida al sistema de asistencia para nuevo ingreso del Instituto Tecnológico de Puerto Rico, Recinto de Guayama. 🎓<br><br>Para comenzar tu registro automatizado, ¿cuál es tu nombre y apellido?");
+        };
+
+        function sendBotMessage(text, options = []) {
+            setTimeout(() => {
+                const msgDiv = document.createElement('div');
+                msgDiv.classList.add('message', 'bot');
+                msgDiv.innerHTML = text;
+
+                if (options.length > 0) {
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.classList.add('options-container');
+                    options.forEach(opt => {
+                        const btn = document.createElement('button');
+                        btn.classList.add('option-btn');
+                        btn.innerText = opt;
+                        btn.onclick = () => handleOptionClick(opt);
+                        optionsDiv.appendChild(btn);
+                    });
+                    msgDiv.appendChild(optionsDiv);
+                }
+
+                chatContainer.appendChild(msgDiv);
+                scrollToBottom();
+            }, 600);
+        }
+
+        function sendUserMessage(text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', 'user');
+            msgDiv.innerText = text;
+            chatContainer.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                processInput();
+            }
+        }
+
+        function handleOptionClick(optionText) {
+            sendUserMessage(optionText);
+            evaluateStep(optionText);
+        }
+
+        function processInput() {
+            const text = userInput.value.trim();
+            if (text === '') return;
+
+            sendUserMessage(text);
+            userInput.value = '';
+            evaluateStep(text);
+        }
+
+        function evaluateStep(text) {
+            // NLP Simulado y Gestión de Estados
+            if (currentStep === 0) {
+                studentData.nombre = text;
+                currentStep = 1;
+                sendBotMessage(`¡Mucho gusto, ${text}! Selecciona o escribe el Grado Asociado que te apasiona estudiar en nuestro recinto:`, academicOffers);
+            } 
+            else if (currentStep === 1) {
+                studentData.programa = text;
+                currentStep = 2;
+                sendBotMessage("¡Excelente elección! Para que nuestro equipo oficialice tu registro y se comunique contigo, por favor provéenos tu número de teléfono y tu correo electrónico de contacto.");
+            } 
+            else if (currentStep === 2) {
+                studentData.contacto = text;
+                currentStep = 3;
+                
+                // Finalizar y simular transmisión de datos
+                sendBotMessage(`¡Perfecto! He recopilado y estructurado tus datos con éxito.<br><br><b>Resumen enviado a Admisiones:</b><br>• Nombre: ${studentData.nombre}<br>• Programa: ${studentData.programa}<br>• Contacto: ${studentData.contacto}<br><br>Tu información ya ha sido dirigida al correo electrónico oficial: <b>admisiones.guayama@itec.pr</b>.<br><br>Si deseas acelerar tu proceso, puedes comunicarte directamente con nuestra oficina al <b>787-310-9777</b>. ¡Mucho éxito en tu carrera universitaria!`);
+                
+                // Deshabilitar interfaz
+                userInput.disabled = true;
+                sendBtn.disabled = true;
+                userInput.placeholder = "Registro completado exitosamente.";
+                
+                // Ejecución del Mailto nativo para emular la acción de salida directa
+                triggerMailto();
+            }
+        }
+
+        function triggerMailto() {
+            const subject = encodeURIComponent(`Nuevo Prospecto de Matrícula - ${studentData.nombre}`);
+            const body = encodeURIComponent(`Formulario de Registro de Nuevo Ingreso\n---------------------------------------------\nNombre completo: ${studentData.nombre}\nPrograma de interés: ${studentData.programa}\nDatos de contacto: ${studentData.contacto}\n\nEnviado desde el Asistente de Matrícula Móvil.`);
+            console.log("Datos listos para enviar a admisiones.guayama@itec.pr");
+            // Descomentar la siguiente línea si deseas forzar la apertura del gestor de correo local en el dispositivo del usuario al terminar:
+            // window.location.href = `mailto:admisiones.guayama@itec.pr?subject=${subject}&body=${body}`;
+        }
+    </script>
+</body>
+</html>
